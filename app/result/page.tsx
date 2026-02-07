@@ -8,9 +8,15 @@ import {
   updateSubmissionTradeResult,
   updateAccountBalance,
   deleteSubmission,
-  deleteAllSubmissions,
-  Submission 
+  deleteAllSubmissions
 } from "../hooks";
+import type {
+  Submission,
+  EntryBullish,
+  EntryBearish,
+  WeeklyBullishStructure,
+  WeeklyBearishStructure
+} from "../types";
 
 function SubmissionCard({
   submission,
@@ -242,13 +248,13 @@ function SubmissionDetail({
   });
 
   const hlTfs = [
-    (isBullish ? entry.cleanHl1h : entry.cleanLh1h) ? "1H" : null,
-    (isBullish ? entry.cleanHl2h : entry.cleanLh2h) ? "2H" : null
+    (isBullish ? (entry as EntryBullish).cleanHl1h : (entry as EntryBearish).cleanLh1h) ? "1H" : null,
+    (isBullish ? (entry as EntryBullish).cleanHl2h : (entry as EntryBearish).cleanLh2h) ? "2H" : null
   ].filter(Boolean);
 
   const engulfTfs = [
-    (isBullish ? entry.engulfHl1h : entry.engulfLh1h) ? "1H" : null,
-    (isBullish ? entry.engulfHl2h : entry.engulfLh2h) ? "2H" : null
+    (isBullish ? (entry as EntryBullish).engulfHl1h : (entry as EntryBearish).engulfLh1h) ? "1H" : null,
+    (isBullish ? (entry as EntryBullish).engulfHl2h : (entry as EntryBearish).engulfLh2h) ? "2H" : null
   ].filter(Boolean);
 
   const date = new Date(submission.timestamp);
@@ -418,17 +424,17 @@ function SubmissionDetail({
                 </p>
                 {weekly.tradeType === "aio" ? (
                   <p>
-                    AIO target is{" "}
+                    AIO target is {" "}
                     <span className="font-medium">
                       {isBullish
-                        ? weekly.aioTargetNearDoubleTop
+                        ? (weekly as WeeklyBullishStructure).aioTargetNearDoubleTop
                           ? "near the Weekly Double Top"
-                          : weekly.aioTargetNearDoubleTop === false
+                          : (weekly as WeeklyBullishStructure).aioTargetNearDoubleTop === false
                           ? "not near the Weekly Double Top"
                           : "not specified"
-                        : weekly.aioTargetNearDoubleBottom
+                        : (weekly as WeeklyBearishStructure).aioTargetNearDoubleBottom
                         ? "near the Weekly Double Bottom"
-                        : weekly.aioTargetNearDoubleBottom === false
+                        : (weekly as WeeklyBearishStructure).aioTargetNearDoubleBottom === false
                         ? "not near the Weekly Double Bottom"
                         : "not specified"}
                     </span>
@@ -439,14 +445,14 @@ function SubmissionDetail({
                     CCT price is{" "}
                     <span className="font-medium">
                       {isBullish
-                        ? weekly.cctNearDailyDoubleBottomOrPrev
+                        ? (weekly as WeeklyBullishStructure).cctNearDailyDoubleBottomOrPrev
                           ? "near Daily Double Bottom or previous structure"
-                          : weekly.cctNearDailyDoubleBottomOrPrev === false
+                          : (weekly as WeeklyBullishStructure).cctNearDailyDoubleBottomOrPrev === false
                           ? "not near Daily Double Bottom or previous structure"
                           : "not specified"
-                        : weekly.cctNearDailyDoubleTopOrPrev
+                        : (weekly as WeeklyBearishStructure).cctNearDailyDoubleTopOrPrev
                         ? "near Daily Double Top or previous structure"
-                        : weekly.cctNearDailyDoubleTopOrPrev === false
+                        : (weekly as WeeklyBearishStructure).cctNearDailyDoubleTopOrPrev === false
                         ? "not near Daily Double Top or previous structure"
                         : "not specified"}
                     </span>

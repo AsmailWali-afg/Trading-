@@ -1,10 +1,21 @@
 "use client";
 
+
+
 import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useChecklistState, addSubmission, loadSubmissions, getAccountBalance } from "./hooks";
-import type { WeeklyBias, TradeType } from "./types";
+import type {
+  WeeklyBias,
+  TradeType,
+  WeeklyBullishStructure,
+  WeeklyBearishStructure,
+  DailyBullish,
+  DailyBearish,
+  EntryBullish,
+  EntryBearish
+} from "./types";
 
 function BiasToggle({
   value,
@@ -243,35 +254,64 @@ export default function HomePage() {
   const daily = bias === "bullish" ? state.dailyBullish : state.dailyBearish;
   const entry = bias === "bullish" ? state.entryBullish : state.entryBearish;
 
-  const updateWeekly = (updater: (prev: typeof weekly) => typeof weekly) => {
+
+
+  // Update Weekly state safely — accept a single updater and apply it to the
+  // currently active side (bullish or bearish). This matches how the helper
+  // is used across the UI (single updater passed to modify the active panel).
+  const updateWeekly = (
+    updater: (
+      prev: WeeklyBullishStructure | WeeklyBearishStructure
+    ) => WeeklyBullishStructure | WeeklyBearishStructure
+  ) => {
     setState((prev) => ({
       ...prev,
       weeklyBullish:
-        bias === "bullish" ? updater(prev.weeklyBullish) : prev.weeklyBullish,
+        bias === "bullish"
+          ? (updater(prev.weeklyBullish) as WeeklyBullishStructure)
+          : prev.weeklyBullish,
       weeklyBearish:
-        bias === "bearish" ? updater(prev.weeklyBearish) : prev.weeklyBearish
+        bias === "bearish"
+          ? (updater(prev.weeklyBearish) as WeeklyBearishStructure)
+          : prev.weeklyBearish,
     }));
   };
 
-  const updateDaily = (updater: (prev: typeof daily) => typeof daily) => {
-    setState((prev) => ({
-      ...prev,
-      dailyBullish:
-        bias === "bullish" ? updater(prev.dailyBullish) : prev.dailyBullish,
-      dailyBearish:
-        bias === "bearish" ? updater(prev.dailyBearish) : prev.dailyBearish
-    }));
-  };
+// Update Daily state safely — single-updater version that targets the
+// currently active side.
+const updateDaily = (
+  updater: (prev: DailyBullish | DailyBearish) => DailyBullish | DailyBearish
+) => {
+  setState((prev) => ({
+    ...prev,
+    dailyBullish:
+      bias === "bullish"
+        ? (updater(prev.dailyBullish) as DailyBullish)
+        : prev.dailyBullish,
+    dailyBearish:
+      bias === "bearish"
+        ? (updater(prev.dailyBearish) as DailyBearish)
+        : prev.dailyBearish,
+  }));
+};
 
-  const updateEntry = (updater: (prev: typeof entry) => typeof entry) => {
-    setState((prev) => ({
-      ...prev,
-      entryBullish:
-        bias === "bullish" ? updater(prev.entryBullish) : prev.entryBullish,
-      entryBearish:
-        bias === "bearish" ? updater(prev.entryBearish) : prev.entryBearish
-    }));
-  };
+// Update Entry state safely — single-updater that targets the active side.
+const updateEntry = (
+  updater: (prev: EntryBullish | EntryBearish) => EntryBullish | EntryBearish
+) => {
+  setState((prev) => ({
+    ...prev,
+    entryBullish:
+      bias === "bullish"
+        ? (updater(prev.entryBullish) as EntryBullish)
+        : prev.entryBullish,
+    entryBearish:
+      bias === "bearish"
+        ? (updater(prev.entryBearish) as EntryBearish)
+        : prev.entryBearish,
+  }));
+};
+
 
   const updateImages = (field: "weeklyChart" | "dailyChart" | "entryChart", value?: string) => {
     setState((prev) => ({
@@ -399,10 +439,10 @@ export default function HomePage() {
                     className="w-full rounded-full border border-slate-700 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-100 outline-none focus:border-emerald-500/80"
                     value={weekly.bigStructure}
                     onChange={(e) =>
-                      updateWeekly((prev) => ({
-                        ...prev,
-                        bigStructure: e.target.value as typeof weekly.bigStructure
-                      }))
+                        updateWeekly((prev) => ({
+                          ...prev,
+                          bigStructure: e.target.value as any
+                        }))
                     }
                   >
                     {isBullish ? (
@@ -435,10 +475,10 @@ export default function HomePage() {
                     className="w-full rounded-full border border-slate-700 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-100 outline-none focus:border-emerald-500/80"
                     value={weekly.smallStructure}
                     onChange={(e) =>
-                      updateWeekly((prev) => ({
-                        ...prev,
-                        smallStructure: e.target.value as typeof weekly.smallStructure
-                      }))
+                        updateWeekly((prev) => ({
+                          ...prev,
+                          smallStructure: e.target.value as any
+                        }))
                     }
                   >
                     {isBullish ? (
@@ -476,8 +516,8 @@ export default function HomePage() {
                     <YesNoToggle
                       value={
                         isBullish
-                          ? weekly.aioTargetNearDoubleTop
-                          : weekly.aioTargetNearDoubleBottom
+                          ? (weekly as WeeklyBullishStructure).aioTargetNearDoubleTop
+                          : (weekly as WeeklyBearishStructure).aioTargetNearDoubleBottom
                       }
                       onChange={(v) =>
                         updateWeekly((prev) => ({
@@ -500,8 +540,8 @@ export default function HomePage() {
                     <YesNoToggle
                       value={
                         isBullish
-                          ? weekly.cctNearDailyDoubleBottomOrPrev
-                          : weekly.cctNearDailyDoubleTopOrPrev
+                          ? (weekly as WeeklyBullishStructure).cctNearDailyDoubleBottomOrPrev
+                          : (weekly as WeeklyBearishStructure).cctNearDailyDoubleTopOrPrev
                       }
                       onChange={(v) =>
                         updateWeekly((prev) => ({
@@ -547,7 +587,7 @@ export default function HomePage() {
                       onChange={(e) =>
                         updateDaily((prev) => ({
                           ...prev,
-                          aioPosition: e.target.value as typeof daily.aioPosition
+                          aioPosition: e.target.value as any
                         }))
                       }
                     >
@@ -579,7 +619,7 @@ export default function HomePage() {
                       onChange={(e) =>
                         updateDaily((prev) => ({
                           ...prev,
-                          cctPosition: e.target.value as typeof daily.cctPosition
+                          cctPosition: e.target.value as any
                         }))
                       }
                     >
@@ -675,7 +715,9 @@ export default function HomePage() {
                         type="checkbox"
                         className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-emerald-500"
                         checked={Boolean(
-                          isBullish ? entry.cleanHl1h : entry.cleanLh1h
+                          isBullish
+                            ? (entry as EntryBullish).cleanHl1h
+                            : (entry as EntryBearish).cleanLh1h
                         )}
                         onChange={(e) =>
                           updateEntry((prev) => ({
@@ -693,7 +735,9 @@ export default function HomePage() {
                         type="checkbox"
                         className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-emerald-500"
                         checked={Boolean(
-                          isBullish ? entry.cleanHl2h : entry.cleanLh2h
+                          isBullish
+                            ? (entry as EntryBullish).cleanHl2h
+                            : (entry as EntryBearish).cleanLh2h
                         )}
                         onChange={(e) =>
                           updateEntry((prev) => ({
@@ -717,7 +761,9 @@ export default function HomePage() {
                         type="checkbox"
                         className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-emerald-500"
                         checked={Boolean(
-                          isBullish ? entry.engulfHl1h : entry.engulfLh1h
+                          isBullish
+                            ? (entry as EntryBullish).engulfHl1h
+                            : (entry as EntryBearish).engulfLh1h
                         )}
                         onChange={(e) =>
                           updateEntry((prev) => ({
@@ -735,7 +781,9 @@ export default function HomePage() {
                         type="checkbox"
                         className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-emerald-500"
                         checked={Boolean(
-                          isBullish ? entry.engulfHl2h : entry.engulfLh2h
+                          isBullish
+                            ? (entry as EntryBullish).engulfHl2h
+                            : (entry as EntryBearish).engulfLh2h
                         )}
                         onChange={(e) =>
                           updateEntry((prev) => ({
@@ -760,8 +808,8 @@ export default function HomePage() {
                   <YesNoToggle
                     value={
                       isBullish
-                        ? entry.confirm15mBullish
-                        : entry.confirm15mBearish
+                        ? (entry as EntryBullish).confirm15mBullish
+                        : (entry as EntryBearish).confirm15mBearish
                     }
                     onChange={(v) =>
                       updateEntry((prev) => ({
@@ -925,5 +973,3 @@ export default function HomePage() {
     </main>
   );
 }
-
-
