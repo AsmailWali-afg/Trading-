@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background: radial-gradient(circle at top, #1e293b 0, #020617 55%, #000 100%);
+}
+
+.card {
+  @apply rounded-xl2 border border-slate-800/90 bg-slate-950/95 shadow-card p-4 md:p-5;
+}
+
+.card-header {
+  @apply flex items-center justify-between gap-2 mb-3;
+}
+
+.card-title {
+  @apply flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-slate-200;
+}
+
+.card-pill {
+  @apply h-4 w-4 rounded-full bg-slate-200 shadow-[0_0_0_3px_rgba(148,163,184,0.35)];
+}
+
+.card-meta {
+  @apply text-[11px] text-slate-400;
+}
+
+.field-label {
+  @apply flex items-center gap-1.5 text-[11px] md:text-xs text-slate-100;
+}
+
+.field-hint {
+  @apply text-[11px] text-slate-400 mt-0.5;
+}
+
+.section-label {
+  @apply text-[10px] font-semibold tracking-[0.14em] uppercase text-slate-400 mb-1.5;
+}
+
+.toggle-group {
+  @apply inline-flex w-full rounded-full border border-slate-700/90 bg-slate-900/90 p-0.5 text-[11px];
+}
+
+.toggle-option {
+  @apply flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-slate-400 cursor-pointer transition;
+}
+
+.toggle-option.active-yes {
+  @apply bg-gradient-to-r from-emerald-500 to-emerald-600 text-emerald-50 shadow-[0_0_0_1px_rgba(16,185,129,0.7)];
+}
+
+.toggle-option.active-no {
+  @apply bg-gradient-to-r from-slate-600 to-slate-900 text-slate-50 shadow-[0_0_0_1px_rgba(75,85,99,0.7)];
+}
+
+.toggle-dot-yes {
+  @apply h-2 w-2 rounded-full bg-gradient-to-br from-emerald-200 to-emerald-600;
+}
+
+.toggle-dot-no {
+  @apply h-2 w-2 rounded-full bg-gradient-to-br from-rose-200 to-rose-700;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full border px-2 py-0.5 text-[10px];
+}
+
+.badge-muted {
+  @apply border-slate-700 bg-slate-900 text-slate-400;
+}
+
+.badge-yes {
+  @apply border-emerald-500/80 bg-emerald-500/15 text-emerald-200;
+}
+
+.badge-no {
+  @apply border-rose-500/80 bg-rose-500/15 text-rose-200;
+}
+
+.status-pill {
+  @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] bg-slate-950/90 border-slate-700 text-slate-400;
+}
+
+.status-pill-dot {
+  @apply h-1.5 w-1.5 rounded-full bg-slate-400;
+}
+
+.status-pill-bullish {
+  @apply border-emerald-500/80 bg-emerald-500/15 text-emerald-200;
+}
+
+.status-pill-bearish {
+  @apply border-rose-500/80 bg-rose-500/15 text-rose-200;
+}
+
+.chip {
+  @apply inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] bg-slate-950/90 border-slate-700 text-slate-300;
+}
+
+.chip-positive {
+  @apply border-emerald-500/70 text-emerald-200;
+}
+
+.chip-neutral {
+  @apply border-slate-600 text-slate-400;
+}
+
+.tooltip {
+  @apply inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-600 text-[10px] text-slate-400 cursor-default;
+}
+
+.image-preview {
+  @apply mt-2 h-24 w-full overflow-hidden rounded-lg border border-slate-700 bg-slate-900/80 flex items-center justify-center;
+}
+
+.image-preview img {
+  @apply h-full w-full object-cover;
+}
+
+
